@@ -5,7 +5,8 @@ Map and table of the radars in the Aloft radar registry. It is the generic
 radar type filter and colours, table columns, a panel with radar and
 deployment metadata, and links to a radar.
 
-> Not on npm yet, and there is no published registry file yet: the demo uses test data.
+> Not on npm yet. The demo loads the registry published by
+> [aloftdata/registry](https://github.com/aloftdata/registry).
 
 - Demo: <https://aloftdata.github.io/deploy-map/radar-registry/demo/>
 
@@ -17,7 +18,9 @@ deployment metadata, and links to a radar.
 
 <div id="registry" style="height: 600px"></div>
 <script>
-  RadarRegistry.mount('#registry', { data: 'registry.json' })
+  RadarRegistry.mount('#registry', {
+    data: 'https://aloftdata.github.io/registry/v1/registry.json',
+  })
 </script>
 ```
 

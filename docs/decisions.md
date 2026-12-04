@@ -29,3 +29,8 @@
 **What:** `vue` is a peer dependency (`^3.5.0`) of deploy-map; `main` and the default export of both packages point at the ES module, the script-tag bundle stays under `unpkg`/`jsdelivr`; radar-registry depends on deploy-map `^0.1.0` and merges host options over its presets one level deep. Fragment keys (`point`, `view`, `f.<id>`) are declared stable.
 **Why:** A Vue app must share one Vue with the component; `require()` of the old entry returned nothing; whole-option replacement made a one-label tweak drop the other presets.
 **Rejected:** A CommonJS build, `leaflet` as a peer (hosts on 1.9 need our 2.0 copy alongside), deep-merging lists, a namespace prefix for the fragment keys (can be added as an option later).
+
+## 2026-12-04 - The registry demo loads the published registry
+**What:** The radar-registry demo loads `https://aloftdata.github.io/registry/v1/registry.json`; the deploy-map demo and tutorial keep the hand-written test data; the registry's browser tests answer the request with that test data.
+**Why:** The registry demo shows real radars, while the generic demo and the tests stay independent of the network and of what the sources contain.
+**Rejected:** A query parameter on the demo page to pick the data file, a separate test page.
