@@ -1,8 +1,18 @@
+import { fileURLToPath } from 'node:url'
+
 import { expect, test } from '@playwright/test'
+
+// The demo loads the published registry. The tests answer that request with
+// deploy-map's test data, so they do not depend on the network or on what the
+// sources contain today.
+const TEST_DATA = fileURLToPath(new URL('../../deploy-map/demo/registry.json', import.meta.url))
 
 test.beforeEach(async ({ page }) => {
   // Keep the tests offline: no map tiles.
   await page.route('**/server.arcgisonline.com/**', (route) => route.abort())
+  await page.route('https://aloftdata.github.io/registry/**', (route) =>
+    route.fulfill({ path: TEST_DATA, headers: { 'access-control-allow-origin': '*' } }),
+  )
 })
 
 /**
