@@ -93,6 +93,20 @@ describe('numeric filters', () => {
   })
 
   /**
+   * A range filter asks for one value unless told otherwise, and a date
+   * filter for a full date: the defaults a host gets by writing only `kind`.
+   */
+  it('defaults to a single value, and to day precision for dates', () => {
+    expect(filters[0]).toMatchObject({ input: 'value' })
+    const [date, years] = resolveFilters(points, [
+      { property: 'start', kind: 'date' },
+      { property: 'start', kind: 'date', input: 'range', precision: 'year' },
+    ])
+    expect(date).toMatchObject({ input: 'value', precision: 'day' })
+    expect(years).toMatchObject({ input: 'range', precision: 'year' })
+  })
+
+  /**
    * Like a categorical filter, a range filter that is not set must not drop
    * records without a value: adding the filter to a config hides nothing.
    */
@@ -151,6 +165,16 @@ describe('date filters', () => {
   it('reads a partial date as the whole year or month', () => {
     expect(active({ from: '2018-11-01', to: '2018-11-30' })).toEqual([ended, running])
     expect(active({ from: '2019-01-01', to: '2021-03-02' })).toEqual([running, future])
+  })
+
+  /**
+   * What a single-value year field produces: both ends set to one year. It
+   * must mean "active at some point in that year", including a deployment
+   * that ended, or one that started on a day, in that year.
+   */
+  it('answers "active in this year" when both ends are the same year', () => {
+    expect(active({ from: '2018', to: '2018' })).toEqual([ended, running])
+    expect(active({ from: '2020', to: '2020' })).toEqual([running])
   })
 
   /**

@@ -3,7 +3,7 @@ import { createApp, h, shallowReactive } from 'vue'
 import DeployMap from './DeployMap.vue'
 import type { BootstrapMode } from './bootstrap'
 import type { PointCollection } from './data'
-import type { FilterConfig, FilterState, Range } from './filters'
+import type { FilterConfig, FilterState, Range, RangeInput } from './filters'
 import type { MatchBehaviour, ScrollZoom, TileLayerConfig } from './leaflet'
 import type { StyleConfig } from './style'
 import type { PanelConfig } from './panel'
@@ -132,6 +132,7 @@ export type {
   PanelConfig,
   PointCollection,
   Range,
+  RangeInput,
   ScrollZoom,
   StyleConfig,
   TileLayerConfig,

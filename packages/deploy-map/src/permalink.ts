@@ -82,7 +82,8 @@ export function encodeLink(state: LinkState, filters: Filter[]): string {
  * unknown keys, unknown filter options and an unknown view are ignored rather
  * than treated as errors. A filter whose listed options have all disappeared
  * is not narrowed at all, instead of hiding every point. A range end that is
- * not a number, or not an ISO date, is dropped.
+ * not a number, or not an ISO date, is dropped. A single-value filter given
+ * two different ends keeps the first.
  */
 export function decodeLink(fragment: string, filters: Filter[]): LinkState {
   const params = new URLSearchParams(fragment.replace(/^#/, ''))
@@ -101,7 +102,9 @@ export function decodeLink(fragment: string, filters: Filter[]): LinkState {
               range[end] = Number(text)
             }
           }
-          return [filter.id, range]
+          // A single value has one field: a link with two different ends keeps one.
+          if (filter.input === 'value') range.from = range.to = range.from ?? range.to
+          return [filter.id, range.from === undefined && range.to === undefined ? {} : range]
         }
         const wanted = params.getAll(key)
         const known = filter.options.filter((option) => wanted.includes(option))

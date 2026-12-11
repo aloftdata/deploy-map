@@ -5,9 +5,10 @@ const widget = DeployMap.mount('#map', {
   filters: [
     { property: 'type', label: 'Radar type' },
     'country',
-    // A from/to range on a number, and one on the period from start to end.
-    { property: 'elevation', kind: 'numeric', label: 'Elevation (m)' },
-    { property: 'start', endProperty: 'end', kind: 'date', label: 'Active between' },
+    // A from/to range on a number.
+    { property: 'elevation', kind: 'numeric', input: 'range', label: 'Elevation (m)' },
+    // One year field: the points whose period, from start to end, includes that year.
+    { property: 'start', endProperty: 'end', kind: 'date', precision: 'year', label: 'Active in' },
   ],
   style: { colourBy: 'type' },
   // The page's address follows selection, filters and view, and restores them.
