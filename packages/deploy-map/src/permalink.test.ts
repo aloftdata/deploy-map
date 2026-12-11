@@ -117,8 +117,8 @@ describe('encodeLink / decodeLink', () => {
   })
 
   const RANGES: Filter[] = [
-    { kind: 'numeric', id: 'elevation', label: 'Elevation', property: 'elevation' },
-    { kind: 'date', id: 'active', label: 'Active', property: 'start', endProperty: 'end' },
+    { kind: 'numeric', input: 'range', id: 'elevation', label: 'Elevation', property: 'elevation' },
+    { kind: 'date', input: 'range', id: 'active', label: 'Active', property: 'start', endProperty: 'end' },
   ]
 
   /**
@@ -143,5 +143,21 @@ describe('encodeLink / decodeLink', () => {
   it('drops range ends that are not a number or an ISO date', () => {
     const link = decodeLink('#f.elevation.from=high&f.elevation.to=&f.active.from=last-year&f.active.to=2020', RANGES)
     expect(link.filters).toEqual({ elevation: {}, active: { to: '2020' } })
+  })
+
+  /**
+   * A single-value filter has one field, so its state must have equal ends.
+   * A link edited by hand, or made when the filter was still a range, may
+   * carry two different ends or only one: the widget keeps one value for
+   * both instead of filtering on a range its field cannot show.
+   */
+  it('reads a single-value filter from whichever end the link has', () => {
+    const single: Filter[] = [
+      { kind: 'date', input: 'value', precision: 'year', id: 'active', label: 'Active in', property: 'start' },
+    ]
+    const filters = (fragment: string) => decodeLink(fragment, single).filters
+    expect(filters('#f.active.from=2019&f.active.to=2021')).toEqual({ active: { from: '2019', to: '2019' } })
+    expect(filters('#f.active.to=2021')).toEqual({ active: { from: '2021', to: '2021' } })
+    expect(filters('#view=table')).toEqual({ active: {} })
   })
 })

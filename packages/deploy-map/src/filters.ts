@@ -5,11 +5,14 @@ import { defaultLabel } from './table'
  * A filter as given in the config. A bare property name is enough; `id` defaults
  * to the property and `label` to a readable form of it. `kind` is never guessed
  * from the data: a value like 2018 could be a number or a date.
+ *
+ * A numeric or date filter asks for one value by default (`input: 'value'`);
+ * `input: 'range'` asks for a from and a to.
  */
 export type FilterConfig =
   | string
   | { property: string; id?: string; label?: string; kind?: 'categorical' }
-  | { property: string; id?: string; label?: string; kind: 'numeric' }
+  | { property: string; id?: string; label?: string; kind: 'numeric'; input?: RangeInput }
   | {
       property: string
       /**
@@ -17,10 +20,16 @@ export type FilterConfig =
        * one the end. A point without an end is still running.
        */
       endProperty?: string
+      /** What the fields ask for: a full date (default) or a year. */
+      precision?: 'day' | 'year'
+      input?: RangeInput
       id?: string
       label?: string
       kind: 'date'
     }
+
+/** One field for a single value, or two for a from/to range. */
+export type RangeInput = 'value' | 'range'
 
 interface FilterBase {
   id: string
@@ -34,9 +43,15 @@ export interface CategoricalFilter extends FilterBase {
   options: string[]
 }
 
-/** A from/to filter on numbers, or on ISO 8601 dates ("2018", "2018-05", "2018-05-17"). */
+/**
+ * A filter on numbers, or on ISO 8601 dates ("2018", "2018-05", "2018-05-17").
+ * Its state is always a range; with `input: 'value'` both ends are the same.
+ */
 export interface RangeFilter extends FilterBase {
   kind: 'numeric' | 'date'
+  input: RangeInput
+  /** Date only. */
+  precision?: 'day' | 'year'
   endProperty?: string
   /** Numeric only: the lowest and highest value in the data, to show the scale. */
   min?: number
@@ -66,11 +81,12 @@ export function resolveFilters(features: Feature<Point>[], config: FilterConfig[
     if (given.kind === 'numeric') {
       const numbers = values.map(Number).filter(Number.isFinite)
       const bounds = numbers.length ? { min: Math.min(...numbers), max: Math.max(...numbers) } : {}
-      return { kind: 'numeric', id, label, property, ...bounds }
+      return { kind: 'numeric', id, label, property, input: given.input ?? 'value', ...bounds }
     }
     if (given.kind === 'date') {
       const period = given.endProperty === undefined ? {} : { endProperty: given.endProperty }
-      return { kind: 'date', id, label, property, ...period }
+      const { input = 'value', precision = 'day' } = given
+      return { kind: 'date', id, label, property, input, precision, ...period }
     }
     const options = [...new Set(values.map(String))].sort((a, b) => a.localeCompare(b))
     return { kind: 'categorical', id, label, property, options }

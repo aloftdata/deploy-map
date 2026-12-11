@@ -144,26 +144,43 @@
 })</code></pre>
       <div id="filters-map" class="result"></div>
       <p>
-        A filter can also be a range. With <code>kind: 'numeric'</code> it
-        offers a "From" and a "To" field for a number; fill in one or both.
-        With <code>kind: 'date'</code> the fields are dates. Add an
-        <code>endProperty</code> and the date filter works on periods: it
-        keeps the points whose period, from start to end, overlaps the range
-        you choose. A point without an end is still running. Dates in your
-        data are written as <code>2018</code>, <code>2018-05</code> or
-        <code>2018-05-17</code>; a year alone stands for the whole year.
+        A filter can also ask for a value instead of offering checkboxes.
+        With <code>kind: 'date'</code> it shows one date field. Add
+        <code>precision: 'year'</code> when a year is enough. Add an
+        <code>endProperty</code> and the filter works on periods: it keeps
+        the points whose period, from start to end, includes what you enter.
+        A point without an end is still running. Type 2017 below: the radar
+        that ended in 2017 is listed, the ones that started later are not.
+      </p>
+<pre class="runnable"><code class="language-javascript">DeployMap.mount('#value-map', {
+  data: 'registry.json',
+  filters: [
+    { property: 'start', endProperty: 'end', kind: 'date', precision: 'year', label: 'Active in' },
+  ],
+})</code></pre>
+      <div id="value-map" class="result"></div>
+      <p>
+        Dates in your data are written as <code>2018</code>,
+        <code>2018-05</code> or <code>2018-05-17</code>; a year alone stands
+        for the whole year.
+      </p>
+      <p>
+        With <code>input: 'range'</code> a filter offers a "From" and a "To"
+        field; fill in one or both. This is the usual choice for
+        <code>kind: 'numeric'</code>, where a single value would have to match
+        exactly. A period matches a range when the two overlap.
       </p>
 <pre class="runnable"><code class="language-javascript">DeployMap.mount('#range-map', {
   data: 'registry.json',
   filters: [
-    { property: 'elevation', kind: 'numeric', label: 'Elevation (m)' },
-    { property: 'start', endProperty: 'end', kind: 'date', label: 'Active between' },
+    { property: 'elevation', kind: 'numeric', input: 'range', label: 'Elevation (m)' },
+    { property: 'start', endProperty: 'end', kind: 'date', input: 'range', label: 'Active between' },
   ],
 })</code></pre>
       <div id="range-map" class="result"></div>
       <p>
-        Once a range is set, a point with no value for the property no longer
-        matches: the widget cannot tell whether it lies in the range.
+        Once such a filter is set, a point with no value for the property no longer
+        matches: the widget cannot tell whether it fits.
       </p>
 
       <h2 id="dim">Hiding or dimming</h2>

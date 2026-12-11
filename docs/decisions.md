@@ -39,3 +39,8 @@
 **What:** `kind: 'numeric'` and `kind: 'date'` filters with from/to inputs; a date filter with `endProperty` matches periods that overlap the range. Filter state is a list for checkbox filters and `{ from, to }` for ranges; links carry `f.<id>.from` and `f.<id>.to`.
 **Why:** The registry needs "which radars were active in this period", and other hosts need ranges on numbers; dates are compared as ISO text because the data mostly holds years only.
 **Rejected:** Sliders or a histogram (more code, weaker keyboard use; the histogram is a later slice); guessing the kind from the data (2018 is both a number and a date).
+
+## 2026-12-11 - Numeric and date filters ask for one value by default
+**What:** `input: 'value'` (one field, the default) or `input: 'range'` (From/To), and `precision: 'year'` for date filters. A single value is stored as a range with equal ends.
+**Why:** With day fields and an overlap rule, the date filter looked inert on data that holds years; "active in 2017" is the question people ask. Equal ends keep matching, links and callbacks unchanged.
+**Rejected:** Range as the default (nothing is deployed yet, and one field is the simpler start); a separate state shape or a shorter link key for single values.
