@@ -2,7 +2,13 @@
 // Only `data` is required. Without `table`, every plain property becomes a column.
 const widget = DeployMap.mount('#map', {
   data: 'registry.json',
-  filters: [{ property: 'type', label: 'Radar type' }, 'country'],
+  filters: [
+    { property: 'type', label: 'Radar type' },
+    'country',
+    // A from/to range on a number, and one on the period from start to end.
+    { property: 'elevation', kind: 'numeric', label: 'Elevation (m)' },
+    { property: 'start', endProperty: 'end', kind: 'date', label: 'Active between' },
+  ],
   style: { colourBy: 'type' },
   // The page's address follows selection, filters and view, and restores them.
   permalink: true,
@@ -25,7 +31,10 @@ const widget = DeployMap.mount('#map', {
           { property: 'max_range', label: 'Max range (km)' },
         ],
       },
-      { title: 'Deployment metadata', properties: ['deployment_id', 'start', 'end'] },
+      {
+        title: 'Deployment metadata',
+        properties: ['deployment_id', { property: 'elevation', label: 'Elevation (m)' }, 'start', 'end'],
+      },
     ],
   },
   onFilterChange: (state) => console.log('filterChange', state),
@@ -37,6 +46,7 @@ const widget = DeployMap.mount('#map', {
       'type',
       'country',
       'location',
+      { property: 'elevation', label: 'Elevation (m)' },
       'start',
       'end',
     ],

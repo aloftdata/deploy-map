@@ -379,6 +379,45 @@ test('the address follows selection, view and filters, and restores them', async
 })
 
 /**
+ * Range filters end to end, on the page where the widget brings its own
+ * styles: a period filter and a numeric filter each narrow the table, combine
+ * with AND, show their range on the button, survive a reload through the
+ * address, and "Clear" opens the range again.
+ */
+test('range filters narrow the table, travel in the address and can be cleared', async ({ page }) => {
+  await openDemo(page, '/demo/bare.html')
+  const popover = page.locator('[popover]:popover-open')
+  const rows = page.locator('.deploy-map tbody tr')
+  await page.getByRole('button', { name: 'Table', exact: true }).click()
+
+  await page.getByRole('button', { name: 'Active between' }).click()
+  await popover.getByLabel('From').fill('2019-01-01')
+  await popover.getByLabel('To').fill('2020-12-31')
+  await page.keyboard.press('Escape')
+  // Of 19 deployments: 2 ended before 2019, 1 started in 2021, 2 have no start.
+  await expect(rows).toHaveCount(14)
+
+  await page.getByRole('button', { name: 'Elevation (m)' }).click()
+  await popover.getByLabel('From').fill('500')
+  await page.keyboard.press('Escape')
+  await expect(rows).toHaveCount(3)
+  await expect(page.getByRole('button', { name: 'Elevation (m)' })).toContainText('from 500')
+  await expect(page).toHaveURL(/f\.elevation\.from=500&f\.start\.from=2019-01-01&f\.start\.to=2020-12-31$/)
+
+  await page.reload()
+  await expect(rows).toHaveCount(3)
+  await page.getByRole('button', { name: 'Active between' }).click()
+  await expect(popover.getByLabel('From')).toHaveValue('2019-01-01')
+  await popover.getByRole('button', { name: 'Clear' }).click()
+  await page.keyboard.press('Escape')
+  // Elevation from 500 alone: three weather radars.
+  await expect(rows).toHaveCount(3)
+  await page.getByRole('button', { name: 'Elevation (m)' }).click()
+  await popover.getByRole('button', { name: 'Clear' }).click()
+  await expect(rows).toHaveCount(19)
+})
+
+/**
  * The panel's headings must look the same whether Bootstrap comes from the
  * host or from the widget. The bundled copy styles headings as
  * `.deploy-map h2`, which once outweighed the panel's own sizes and gave a

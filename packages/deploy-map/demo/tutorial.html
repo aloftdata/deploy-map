@@ -143,6 +143,28 @@
   filters: [{ property: 'type', label: 'Radar type' }, 'country'],
 })</code></pre>
       <div id="filters-map" class="result"></div>
+      <p>
+        A filter can also be a range. With <code>kind: 'numeric'</code> it
+        offers a "From" and a "To" field for a number; fill in one or both.
+        With <code>kind: 'date'</code> the fields are dates. Add an
+        <code>endProperty</code> and the date filter works on periods: it
+        keeps the points whose period, from start to end, overlaps the range
+        you choose. A point without an end is still running. Dates in your
+        data are written as <code>2018</code>, <code>2018-05</code> or
+        <code>2018-05-17</code>; a year alone stands for the whole year.
+      </p>
+<pre class="runnable"><code class="language-javascript">DeployMap.mount('#range-map', {
+  data: 'registry.json',
+  filters: [
+    { property: 'elevation', kind: 'numeric', label: 'Elevation (m)' },
+    { property: 'start', endProperty: 'end', kind: 'date', label: 'Active between' },
+  ],
+})</code></pre>
+      <div id="range-map" class="result"></div>
+      <p>
+        Once a range is set, a point with no value for the property no longer
+        matches: the widget cannot tell whether it lies in the range.
+      </p>
 
       <h2 id="dim">Hiding or dimming</h2>
       <p>

@@ -3,7 +3,7 @@ import { createApp, h, shallowReactive } from 'vue'
 import DeployMap from './DeployMap.vue'
 import type { BootstrapMode } from './bootstrap'
 import type { PointCollection } from './data'
-import type { FilterConfig, FilterState } from './filters'
+import type { FilterConfig, FilterState, Range } from './filters'
 import type { MatchBehaviour, ScrollZoom, TileLayerConfig } from './leaflet'
 import type { StyleConfig } from './style'
 import type { PanelConfig } from './panel'
@@ -53,7 +53,7 @@ export interface DeployMapConfig {
    * map has been clicked, so scrolling a page past the map is not interrupted.
    */
   scrollZoom?: ScrollZoom
-  /** Called when the user changes a filter, with the selected options per filter id. */
+  /** Called when the user changes a filter, with the selected options or the range per filter id. */
   onFilterChange?: (state: FilterState) => void
   /** Called when the user switches between map and table. */
   onViewChange?: (view: 'map' | 'table') => void
@@ -131,6 +131,7 @@ export type {
   MatchBehaviour,
   PanelConfig,
   PointCollection,
+  Range,
   ScrollZoom,
   StyleConfig,
   TileLayerConfig,

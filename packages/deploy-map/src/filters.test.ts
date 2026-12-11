@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Feature, Point } from 'geojson'
-import { initialState, matches, resolveFilters } from './filters'
+import { initialState, matches, resolveFilters, type Range } from './filters'
 
 /** A point feature with the given properties; the position is irrelevant here. */
 function feature(properties: Record<string, unknown>): Feature<Point> {
@@ -21,7 +21,7 @@ describe('resolveFilters', () => {
    */
   it('derives id, label and options from a bare property name', () => {
     expect(resolveFilters(all, ['type'])).toEqual([
-      { id: 'type', label: 'Type', property: 'type', options: ['birdscan', 'weather'] },
+      { kind: 'categorical', id: 'type', label: 'Type', property: 'type', options: ['birdscan', 'weather'] },
     ])
   })
 
@@ -73,5 +73,94 @@ describe('matches', () => {
    */
   it('matches nothing when a filter has no option selected', () => {
     expect(select({ type: [] })).toEqual([])
+  })
+})
+
+describe('numeric filters', () => {
+  const low = feature({ elevation: 5 })
+  const high = feature({ elevation: 1200.5 })
+  const unknown = feature({ elevation: null })
+  const points = [low, high, unknown]
+  const filters = resolveFilters(points, [{ property: 'elevation', kind: 'numeric' }])
+  const select = (range: Range) => points.filter((f) => matches(f, filters, { elevation: range }))
+
+  /**
+   * The filter bar shows the lowest and highest value as a hint of the scale,
+   * so they must come from the data, ignoring records without a value.
+   */
+  it('finds the lowest and highest value in the data', () => {
+    expect(filters[0]).toMatchObject({ kind: 'numeric', min: 5, max: 1200.5 })
+  })
+
+  /**
+   * Like a categorical filter, a range filter that is not set must not drop
+   * records without a value: adding the filter to a config hides nothing.
+   */
+  it('matches everything, also unknown values, while no end is set', () => {
+    expect(points.filter((f) => matches(f, filters, initialState(filters)))).toEqual(points)
+  })
+
+  /**
+   * Each end works on its own and is inclusive ("from 5" keeps 5). Once the
+   * filter restricts, a record without a value is dropped: it is not known to
+   * lie in the range.
+   */
+  it('applies each end inclusively and drops unknown values when restricting', () => {
+    expect(select({ from: 5 })).toEqual([low, high])
+    expect(select({ from: 6 })).toEqual([high])
+    expect(select({ to: 1200.5 })).toEqual([low, high])
+    expect(select({ from: 6, to: 1000 })).toEqual([])
+  })
+
+  /**
+   * 0 is a real bound, not "no bound": "up to 0" must not be read as an open
+   * range, which a careless truthiness check would do.
+   */
+  it('treats 0 as a bound', () => {
+    expect(select({ to: 0 })).toEqual([])
+  })
+})
+
+describe('date filters', () => {
+  const ended = feature({ start: '2010', end: '2018' })
+  const running = feature({ start: '2018-06-15', end: null })
+  const future = feature({ start: '2021-03', end: null })
+  const unknown = feature({ start: null, end: null })
+  const points = [ended, running, future, unknown]
+  const period = resolveFilters(points, [{ property: 'start', endProperty: 'end', kind: 'date', id: 'active' }])
+  const active = (range: Range) => points.filter((f) => matches(f, period, { active: range }))
+
+  /**
+   * The registry question "which radars were active in this period": a point
+   * matches when its start-to-end period overlaps the range, touching ends
+   * included. A point without an end is still running, one without a start
+   * cannot be placed and is dropped.
+   */
+  it('matches periods that overlap the range, with a missing end meaning still running', () => {
+    expect(active({ from: '2019-01-01', to: '2020-12-31' })).toEqual([running])
+    expect(active({ from: '2005-01-01', to: '2010-01-01' })).toEqual([ended])
+    expect(active({ from: '2021-04-01' })).toEqual([running, future])
+    expect(active({ to: '2009-12-31' })).toEqual([])
+  })
+
+  /**
+   * The registry mostly holds years only. A year stands for the whole year:
+   * a deployment that ended in "2018" was still active on 2018-11-01, and one
+   * that started in "2021-03" may have been active on 2021-03-02.
+   */
+  it('reads a partial date as the whole year or month', () => {
+    expect(active({ from: '2018-11-01', to: '2018-11-30' })).toEqual([ended, running])
+    expect(active({ from: '2019-01-01', to: '2021-03-02' })).toEqual([running, future])
+  })
+
+  /**
+   * Without `endProperty` the filter is on one date: it must lie in the
+   * range, and a later start does not match just because "it is still running".
+   */
+  it('filters on a single date when there is no end property', () => {
+    const single = resolveFilters(points, [{ property: 'start', kind: 'date' }])
+    const started = (range: Range) => points.filter((f) => matches(f, single, { start: range }))
+    expect(started({ from: '2018-01-01', to: '2018-12-31' })).toEqual([running])
+    expect(started({ from: '2019-01-01' })).toEqual([future])
   })
 })
