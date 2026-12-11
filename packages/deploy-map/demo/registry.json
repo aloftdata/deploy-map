@@ -16,6 +16,7 @@
         "type": "weather",
         "country": "Belgium",
         "location": "Helchteren",
+        "elevation": 74,
         "start": "2018",
         "end": null,
         "datasets": []
@@ -36,6 +37,7 @@
         "type": "weather",
         "country": "Belgium",
         "location": "Jabbeke",
+        "elevation": 4,
         "start": "2012",
         "end": null,
         "datasets": []
@@ -56,6 +58,7 @@
         "type": "weather",
         "country": "Belgium",
         "location": "Wideumont",
+        "elevation": 538,
         "start": "2001",
         "end": null,
         "datasets": []
@@ -76,6 +79,7 @@
         "type": "weather",
         "country": "Belgium",
         "location": "Zaventem",
+        "elevation": 32,
         "start": "2003",
         "end": null,
         "datasets": []
@@ -96,6 +100,7 @@
         "type": "birdscan",
         "country": "Netherlands",
         "location": "Artis",
+        "elevation": null,
         "start": "2021-03-12",
         "end": null,
         "datasets": []
@@ -116,6 +121,7 @@
         "type": "birdscan",
         "country": "Netherlands",
         "location": "Kijkduin",
+        "elevation": null,
         "start": null,
         "end": null,
         "datasets": []
@@ -136,6 +142,7 @@
         "type": "birdscan",
         "country": "Netherlands",
         "location": "Science Park",
+        "elevation": null,
         "start": null,
         "end": null,
         "datasets": []
@@ -156,6 +163,7 @@
         "type": "weather",
         "country": "Germany",
         "location": "Isle of Borkum",
+        "elevation": 4,
         "start": "2018",
         "end": null,
         "datasets": []
@@ -176,6 +184,7 @@
         "type": "weather",
         "country": "Germany",
         "location": "Emden",
+        "elevation": 2,
         "start": "1994",
         "end": "2018",
         "datasets": []
@@ -196,6 +205,7 @@
         "type": "weather",
         "country": "Germany",
         "location": "Essen",
+        "elevation": 152,
         "start": "2012",
         "end": null,
         "datasets": []
@@ -216,6 +226,7 @@
         "type": "weather",
         "country": "Germany",
         "location": "Flechtdorf",
+        "elevation": 530,
         "start": "2014",
         "end": null,
         "datasets": []
@@ -236,6 +247,7 @@
         "type": "weather",
         "country": "Germany",
         "location": "Hannover",
+        "elevation": 51,
         "start": "2014",
         "end": null,
         "datasets": []
@@ -256,6 +268,7 @@
         "type": "weather",
         "country": "Germany",
         "location": "Neuheilenbach",
+        "elevation": 552,
         "start": "2014",
         "end": null,
         "datasets": []
@@ -276,6 +289,7 @@
         "type": "weather",
         "country": "Germany",
         "location": "Offenthal",
+        "elevation": 198,
         "start": "2011",
         "end": null,
         "datasets": []
@@ -296,6 +310,7 @@
         "type": "weather",
         "country": "France",
         "location": "Abbeville",
+        "elevation": 71.1,
         "start": "2009",
         "end": null,
         "datasets": []
@@ -316,6 +331,7 @@
         "type": "weather",
         "country": "France",
         "location": "Avesnes",
+        "elevation": 191.6,
         "start": "2005",
         "end": null,
         "datasets": []
@@ -336,6 +352,7 @@
         "type": "weather",
         "country": "France",
         "location": "Trappes",
+        "elevation": 166.5,
         "start": "2004",
         "end": null,
         "datasets": []
@@ -356,6 +373,7 @@
         "type": "weather",
         "country": "Netherlands",
         "location": "De Bilt",
+        "elevation": 39,
         "start": "1981",
         "end": "2017",
         "datasets": []
@@ -376,6 +394,7 @@
         "type": "weather",
         "country": "Netherlands",
         "location": "Den Helder",
+        "elevation": 52,
         "start": "2006",
         "end": null,
         "datasets": [
@@ -421,7 +440,6 @@
         "beamwidth": 0.92,
         "antenna_diameter": 4.2,
         "max_range": 320,
-        "elevation": 52,
         "antenna_height": 55
       }
     }

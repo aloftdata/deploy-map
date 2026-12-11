@@ -7,8 +7,8 @@ not tied to a domain: radars, camera traps, sensor networks and sampling sites
 all work the same way.
 
 > A map with coloured markers and a legend, a table view, filters, a details
-> panel for the selected point, and links to a point. Not on npm yet. More
-> filter types come next.
+> panel for the selected point, and links to a point. Not on npm yet. Filters
+> on yes/no values, free text and lists come next.
 
 [`@aloftdata/radar-registry`](../radar-registry) is an example of a widget
 built on this one: it only adds presets.
@@ -68,17 +68,17 @@ something in the widget.
 | `data` | URL of a GeoJSON FeatureCollection of points, or the collection itself. |
 | `tileLayer` | `{ url, attribution, maxZoom }`. Defaults to the Esri Light Gray Canvas layer. |
 | `table.columns` | Columns of the table view: property names, or `{ property, label }` to set the header. Defaults to every property holding a plain value, labelled after its name. |
-| `filters` | Filters to offer: property names, or `{ property, label, id }`. Each lists the distinct values of its property as checkboxes. Options of one filter combine with OR, filters with AND. Default: none. |
+| `filters` | Filters to offer: property names, or `{ property, label, id, kind }`. Without `kind`, a filter lists the distinct values of its property as checkboxes; its options combine with OR. `kind: 'numeric'` gives a from/to range on a number. `kind: 'date'` gives a from/to range on dates written as `2018`, `2018-05` or `2018-05-17` (a year or month stands for the whole of it); with `endProperty` it works on periods, and keeps the points whose period from `property` to `endProperty` overlaps the range, a missing end meaning still running. Range ends are inclusive and each can be left open. Filters combine with AND. Once a filter is narrowed, points without a value for it do not match. Default: none. |
 | `style` | `{ colourBy, palette }`. `colourBy` names the property that decides a marker's colour; `palette` maps values to colours, and values it does not list get one from a built-in colour-blind-safe palette. A legend is shown when `colourBy` is set. Default: one colour for all points, no legend. |
 | `matchBehaviour` | `'hide'` (default) or `'dim'`: what the map does with points that do not match. The table always lists matching points only. |
 | `bootstrap` | Where the Bootstrap styles come from: `'auto'` (default), `'host'` or `'bundled'`. See [Styling](#styling). |
 | `scrollZoom` | When the scroll wheel zooms the map: `'afterClick'` (default) only once the map has been clicked and until the pointer leaves it, so scrolling a page past the map is not interrupted; `'always'`; or `'never'`. |
 | `valueLabels` | Text to show instead of the data's values, per property: `{ type: { weather: 'Weather radar' } }`. Used by the filters, legend, table and panel; filter state and callbacks keep the data's values. Default: values are shown as they are. |
 | `panel` | The panel of a selected point (click a marker or a table row). `titleProperty` names the property used as title; `sections` is a list of `{ title, properties }`, with properties written like table columns; `content` is a function `(feature) => Element` that replaces the sections with your own element. Default: the title "Details" and every property holding a plain value. |
-| `permalink` | `true` keeps the selected point, the view and narrowed filters in the page's URL fragment (`#point=...&view=table&f.type=...`) and restores them from it, so a link opens the widget in the same state. The keys `point`, `view` and `f.<filter id>` are stable: links keep working across versions. Use it for one widget per page. Default `false`: the fragment belongs to your page. |
+| `permalink` | `true` keeps the selected point, the view and narrowed filters in the page's URL fragment (`#point=...&view=table&f.type=...`) and restores them from it, so a link opens the widget in the same state. A range is written as `f.<filter id>.from` and `f.<filter id>.to`. The keys `point`, `view` and `f.<filter id>` are stable: links keep working across versions. Use it for one widget per page. Default `false`: the fragment belongs to your page. |
 | `idProperty` | Property that identifies a point in links. Default: the GeoJSON `id`, else a property named `id`, else the point's position in the data, which breaks links when the data is reordered. A point without the named property cannot be linked to. |
 | `onSelect` | Called with the GeoJSON feature when the user selects a point, and with `null` when the panel is closed. |
-| `onFilterChange` | Called with the selected options per filter id when the user changes a filter. |
+| `onFilterChange` | Called with the state of every filter, by filter id, when the user changes one: the list of selected options for a checkbox filter, `{ from, to }` for a range (numbers or date text; an open end is left out). |
 | `onViewChange` | Called with `'map'` or `'table'` when the user switches view. |
 
 Only `data` is required; everything else has a default.

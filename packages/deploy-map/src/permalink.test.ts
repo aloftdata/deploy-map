@@ -4,8 +4,8 @@ import type { Filter } from './filters'
 import { decodeLink, encodeLink, featureId, isLink } from './permalink'
 
 const FILTERS: Filter[] = [
-  { id: 'type', label: 'Type', property: 'type', options: ['birdscan', 'weather'] },
-  { id: 'country', label: 'Country', property: 'country', options: ['Belgium', 'C\u00f4te d\'Ivoire'] },
+  { kind: 'categorical', id: 'type', label: 'Type', property: 'type', options: ['birdscan', 'weather'] },
+  { kind: 'categorical', id: 'country', label: 'Country', property: 'country', options: ['Belgium', 'C\u00f4te d\'Ivoire'] },
 ]
 const ALL = { type: ['birdscan', 'weather'], country: ['Belgium', 'C\u00f4te d\'Ivoire'] }
 
@@ -114,5 +114,34 @@ describe('encodeLink / decodeLink', () => {
   it('does not narrow a filter whose listed options have all disappeared', () => {
     expect(decodeLink('#f.type=renamed', FILTERS).filters.type).toEqual(ALL.type)
     expect(decodeLink('#f.type=', FILTERS).filters.type).toEqual([])
+  })
+
+  const RANGES: Filter[] = [
+    { kind: 'numeric', id: 'elevation', label: 'Elevation', property: 'elevation' },
+    { kind: 'date', id: 'active', label: 'Active', property: 'start', endProperty: 'end' },
+  ]
+
+  /**
+   * A range comes back as it was set: numbers as numbers (0 included), dates
+   * as text, and an end that was left open stays open instead of becoming an
+   * empty bound. Unset ranges write nothing to the address.
+   */
+  it('round-trips ranges and keeps unset ones out of the URL', () => {
+    const filters = { elevation: { from: 0 }, active: { from: '2019-01-01', to: '2020-12-31' } }
+    const fragment = encodeLink({ view: 'map', filters }, RANGES)
+    expect(fragment).toBe('f.elevation.from=0&f.active.from=2019-01-01&f.active.to=2020-12-31')
+    expect(isLink(`#${fragment}`, RANGES)).toBe(true)
+    expect(decodeLink(`#${fragment}`, RANGES).filters).toEqual(filters)
+    expect(encodeLink({ view: 'map', filters: { elevation: {}, active: {} } }, RANGES)).toBe('')
+  })
+
+  /**
+   * Links are typed by hand and edited. A bound that is not a number or not
+   * an ISO date is dropped, leaving that side open, instead of hiding every
+   * point behind a comparison with NaN or with arbitrary text.
+   */
+  it('drops range ends that are not a number or an ISO date', () => {
+    const link = decodeLink('#f.elevation.from=high&f.elevation.to=&f.active.from=last-year&f.active.to=2020', RANGES)
+    expect(link.filters).toEqual({ elevation: {}, active: { to: '2020' } })
   })
 })

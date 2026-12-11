@@ -24,6 +24,8 @@ $utilities: map-get-multiple(
 @import "bootstrap/scss/reboot";
 @import "bootstrap/scss/type"; // .list-unstyled, .small
 @import "bootstrap/scss/tables";
+@import "bootstrap/scss/forms/labels";
+@import "bootstrap/scss/forms/form-control"; // range filter inputs
 @import "bootstrap/scss/forms/form-check";
 @import "bootstrap/scss/buttons";
 @import "bootstrap/scss/button-group";

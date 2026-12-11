@@ -1,12 +1,15 @@
 import type { Feature, Point } from 'geojson'
-import type { Filter, FilterState } from './filters'
+import { rangeOf, selectedOptions, type Filter, type FilterState, type Range } from './filters'
+
+/** A year, a month or a day. */
+const ISO_DATE = /^\d{4}(-\d{2}){0,2}$/
 
 /** The part of the widget's state that a link can carry. */
 export interface LinkState {
   /** Id of the selected point, see `featureId`. */
   point?: string
   view: 'map' | 'table'
-  /** Selected options per filter id. */
+  /** Selected options or range per filter id. */
   filters: FilterState
 }
 
@@ -40,21 +43,30 @@ export function isLink(fragment: string, filters: Filter[]): boolean {
   return (
     params.has('point') ||
     params.has('view') ||
-    filters.some((filter) => params.has(`f.${filter.id}`))
+    filters.some((filter) =>
+      [`f.${filter.id}`, `f.${filter.id}.from`, `f.${filter.id}.to`].some((key) => params.has(key)),
+    )
   )
 }
 
 /**
  * The state as a URL fragment, without the "#": `point=nldhl-1&view=table&f.type=weather`.
  * Only what differs from a freshly loaded widget is written, so that state
- * gives an empty string. A filter with nothing selected is written as `f.<id>=`.
+ * gives an empty string. A filter with nothing selected is written as `f.<id>=`,
+ * a range as `f.<id>.from=` and `f.<id>.to=`.
  */
 export function encodeLink(state: LinkState, filters: Filter[]): string {
   const params = new URLSearchParams()
   if (state.point !== undefined) params.set('point', state.point)
   if (state.view === 'table') params.set('view', 'table')
   for (const filter of filters) {
-    const selected = state.filters[filter.id] ?? filter.options
+    if (filter.kind !== 'categorical') {
+      const { from, to } = rangeOf(filter, state.filters)
+      if (from !== undefined && from !== '') params.set(`f.${filter.id}.from`, String(from))
+      if (to !== undefined && to !== '') params.set(`f.${filter.id}.to`, String(to))
+      continue
+    }
+    const selected = selectedOptions(filter, state.filters)
     if (selected.length === filter.options.length) continue
     // ponytail: an option that is itself the empty string cannot be told from
     // "nothing selected"; give such values a real name in the data if it matters.
@@ -69,7 +81,8 @@ export function encodeLink(state: LinkState, filters: Filter[]): string {
  * The reverse of `encodeLink`. Links are typed, shared and outlive the data:
  * unknown keys, unknown filter options and an unknown view are ignored rather
  * than treated as errors. A filter whose listed options have all disappeared
- * is not narrowed at all, instead of hiding every point.
+ * is not narrowed at all, instead of hiding every point. A range end that is
+ * not a number, or not an ISO date, is dropped.
  */
 export function decodeLink(fragment: string, filters: Filter[]): LinkState {
   const params = new URLSearchParams(fragment.replace(/^#/, ''))
@@ -79,6 +92,17 @@ export function decodeLink(fragment: string, filters: Filter[]): LinkState {
     filters: Object.fromEntries(
       filters.map((filter) => {
         const key = `f.${filter.id}`
+        if (filter.kind !== 'categorical') {
+          const range: Range = {}
+          for (const end of ['from', 'to'] as const) {
+            const text = params.get(`${key}.${end}`) ?? ''
+            if (filter.kind === 'date' && ISO_DATE.test(text)) range[end] = text
+            if (filter.kind === 'numeric' && text.trim() !== '' && Number.isFinite(Number(text))) {
+              range[end] = Number(text)
+            }
+          }
+          return [filter.id, range]
+        }
         const wanted = params.getAll(key)
         const known = filter.options.filter((option) => wanted.includes(option))
         // `f.<id>=` alone is a deliberate "nothing selected".

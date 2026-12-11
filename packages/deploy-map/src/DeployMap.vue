@@ -66,7 +66,7 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  /** The user changed a filter. Payload: selected options per filter id. */
+  /** The user changed a filter. Payload: selected options or range per filter id. */
   filterChange: [state: FilterState]
   /** The user switched between map and table. */
   viewChange: [view: View]

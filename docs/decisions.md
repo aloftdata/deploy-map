@@ -34,3 +34,8 @@
 **What:** The radar-registry demo loads `https://aloftdata.github.io/registry/v1/registry.json`; the deploy-map demo and tutorial keep the hand-written test data; the registry's browser tests answer the request with that test data.
 **Why:** The registry demo shows real radars, while the generic demo and the tests stay independent of the network and of what the sources contain.
 **Rejected:** A query parameter on the demo page to pick the data file, a separate test page.
+
+## 2026-12-11 - Numeric and date range filters
+**What:** `kind: 'numeric'` and `kind: 'date'` filters with from/to inputs; a date filter with `endProperty` matches periods that overlap the range. Filter state is a list for checkbox filters and `{ from, to }` for ranges; links carry `f.<id>.from` and `f.<id>.to`.
+**Why:** The registry needs "which radars were active in this period", and other hosts need ranges on numbers; dates are compared as ISO text because the data mostly holds years only.
+**Rejected:** Sliders or a histogram (more code, weaker keyboard use; the histogram is a later slice); guessing the kind from the data (2018 is both a number and a date).
